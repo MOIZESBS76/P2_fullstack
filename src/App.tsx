@@ -1,28 +1,55 @@
-/* Main App Component - Handles routing (using react-router-dom), query client and other providers - use this file to add all routes */
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import Index from './pages/Index'
-import NotFound from './pages/NotFound'
-import Layout from './components/Layout'
+import { AuthProvider } from '@/hooks/use-auth'
+import Layout from '@/components/Layout'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
 
-// ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
-// AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
+import Login from '@/pages/Login'
+import SignUp from '@/pages/SignUp'
+import Dashboard from '@/pages/Dashboard'
+import NewProduct from '@/pages/NewProduct'
+import PublicProduct from '@/pages/PublicProduct'
+import PrintLabel from '@/pages/PrintLabel'
+import AdminUsers from '@/pages/admin/Users'
+import AdminLogs from '@/pages/admin/Logs'
+import Activation from '@/pages/Activation'
+import NotFound from '@/pages/NotFound'
 
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
-        </Route>
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/produto/:id" element={<PublicProduct />} />
+          <Route path="/etiqueta/:id" element={<PrintLabel />} />
+          <Route path="/ativacao" element={<Activation />} />
+
+          {/* Protected Routes Wrapper */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Navigate to="/painel" replace />} />
+              <Route path="/painel" element={<Dashboard />} />
+              <Route path="/painel/novo" element={<NewProduct />} />
+
+              {/* Admin Only */}
+              <Route element={<ProtectedRoute requireAdmin={true} />}>
+                <Route path="/admin/usuarios" element={<AdminUsers />} />
+                <Route path="/admin/logs" element={<AdminLogs />} />
+              </Route>
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </TooltipProvider>
+    </AuthProvider>
   </BrowserRouter>
 )
 
