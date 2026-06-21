@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: moizes_pocketbase
+    restart: unless-stopped
+    ports:
+      - '8090:8090'
+    volumes:
+      - './backend/pb_data:/pb/pb_data'
+      - './backend/migrations:/pb/pb_migrations'
+      - './backend/hooks:/pb/pb_hooks'
+    networks:
+      - moizes_network
+
+  frontend:
+    build:
+      context: .
+    container_name: moizes_frontend
+    restart: unless-stopped
+    ports:
+      - '80:80'
+    networks:
+      - moizes_network
+    depends_on:
+      - backend
+
+networks:
+  moizes_network:
+    driver: bridge
